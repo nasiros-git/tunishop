@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TuniShop — Tunisia Online Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div>🚚 <b>Fast Delivery Across Tunisia</b></div><div>🛡️ <b>Secure Payment</b></div><div>🎧 <b>24/7 Support</b></div><div><a href="https://www.instagram.com/tunishop_officiel/" target="_blank" rel="noopener" style="color:#fff">◎ Instagram</a></div></div>
+<header class="header">
+<a class="brand" href="/"><img src="/assets/tunishop-logo.png" alt="TuniShop"></a>
+<div class="search"><input id="search" placeholder="Search for products..."><button id="searchBtn">⌕</button></div>
+<div class="actions"><button id="loginBtn"><span>♙</span>Account</button><button id="wishBtn"><span>♡</span>Wishlist <b id="wishCount">0</b></button><button id="cartBtn"><span>🛒</span>Cart <b id="cartCount">0</b></button></div>
+</header>
+<nav class="nav"><button class="catbtn">☰ &nbsp; All Categories</button><a class="home" href="#">⌂ &nbsp;Home</a><a href="#products">♨ &nbsp;Best Sellers</a><a href="#deals">◆ &nbsp;Deals</a><a href="#promotions">🎁 &nbsp;Promotions</a><a href="#categories">▦ &nbsp;Categories</a><a href="#about">ⓘ &nbsp;About Us</a><a href="#contact">Contact</a></nav>
+
+<main>
+<section class="hero">
+<div class="heroText"><small>🇹🇳 TUNISIA'S ONLINE MARKETPLACE</small><h1>Tuni<span>Shop</span></h1><h2>Everything you need,<br><span>in one place.</span></h2><p>Tech, fashion, home essentials, beauty, gaming and more — delivered across Tunisia.</p><a class="cta" href="#products">Shop Now →</a></div>
+<div class="heroArt"><div class="bag">🛍️</div><div class="phone">📱</div><div class="head">🎧</div><div class="watch">⌚</div><div class="gift">🎁</div><div class="cartArt">🛒</div></div>
+<div class="trust"><div>🚚 &nbsp;Fast Delivery Across Tunisia</div><div>🛡️ &nbsp;Secure Payment</div><div>🎧 &nbsp;24/7 Support</div><div>☺ &nbsp;Satisfaction Guaranteed</div></div>
+</section>
+
+<section class="categories" id="categories"></section>
+<section class="promos" id="promotions"><div class="promo red" id="deals"><span class="ico">%</span><div class="grow"><b>Special Deals</b><small>Don't Miss Out!</small></div><button>Shop Deals →</button></div><div class="promo gray"><span class="ico">📣</span><div class="grow"><b>Big Promotions</b><small>Save More!</small></div><button>Shop Now →</button></div><div class="promo red"><span class="ico">🛍️</span><div class="grow"><b>Join TuniShop</b><small>Get the best offers!</small></div><button id="joinBtn">Join Now →</button></div></section>
+
+<section class="section" id="products"><div class="sectionHead"><div><small style="color:#e60000;font-weight:900;letter-spacing:1.5px">OUR COLLECTION</small><h2>Featured Products</h2></div></div><div class="filters"><button class="filter active" data-cat="all">All</button><button class="filter" data-cat="electronics">Electronics</button><button class="filter" data-cat="fashion">Fashion</button><button class="filter" data-cat="home">Home</button><button class="filter" data-cat="beauty">Beauty</button><button class="filter" data-cat="gaming">Gaming</button><button class="filter" data-cat="sports">Sports</button></div><div class="products" id="productsGrid"></div></section>
+
+<section class="why" id="about"><div><span>🚚</span><h3>Delivery Across Tunisia</h3><p>Fast and reliable delivery to your doorstep.</p></div><div><span>🔒</span><h3>Secure Shopping</h3><p>Your order details are handled safely.</p></div><div><span>💬</span><h3>Customer Support</h3><p>We're here to help before and after your order.</p></div><div><span>⭐</span><h3>Quality Selection</h3><p>Products chosen for value and everyday use.</p></div></section>
+<section class="newsletter" id="contact"><div><small style="color:#ef4444;font-weight:900">STAY UPDATED</small><h2>Get TuniShop offers first.</h2><p>New products, discounts and special promotions.</p></div><form id="newsletter"><input required type="email" placeholder="Your email address"><button>Subscribe</button></form></section>
+</main>
+
+<footer><div><b>TuniShop</b><p>Everything you need, in one place.</p><p>🇹🇳 Tunisia</p></div><div><b>Shop</b><a href="#products">Best Sellers</a><a href="#deals">Deals</a><a href="#categories">Categories</a></div><div><b>Help</b><a href="#contact">Contact</a><a href="#">Delivery</a><a href="#">Returns</a></div><div><b>Follow us</b><a href="https://www.instagram.com/tunishop_officiel/" target="_blank" rel="noopener">📷 Instagram: tunishop_officiel</a></div></footer>
+
+<div class="drawerBg" id="drawerBg"></div><aside class="drawer" id="cartDrawer"><div class="modalHead"><h2>Your Cart</h2><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><hr><div style="display:flex;justify-content:space-between;font-size:18px"><b>Total</b><b id="cartTotal">0.00 DT</b></div><button class="primary" style="width:100%;margin-top:15px" id="checkout">Checkout</button></aside>
+
+<div class="modalBg" id="modalBg"><div class="modal"><div class="modalHead"><h2 id="modalTitle">Login</h2><button class="close" id="closeModal">×</button></div><div id="modalContent"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body></html>

@@ -51,6 +51,20 @@ app.get("/api/img/:id", wrap(async (req, res) => {
   res.type("image/jpeg").send(Buffer.from(row.data, "base64"));
 }));
 
+app.get("/api/dlimg", wrap(async (req, res) => {
+  let u; try { u = new URL(String(req.query.u || "")); } catch { return res.status(400).end(); }
+  if (u.protocol !== "https:" || !(u.hostname === "dlgros.com" || u.hostname.endsWith(".dlgros.com"))) return res.status(400).end();
+  const r = await fetch(u, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0", Accept: "image/*" } });
+  const ct = r.headers.get("content-type") || "";
+  if (!r.ok || !ct.startsWith("image/")) return res.status(404).end();
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 4000000) return res.status(413).end();
+  res.set("Content-Type", ct);
+  res.set("Cache-Control", "public, max-age=86400");
+  res.set("Netlify-CDN-Cache-Control", "public, durable, max-age=604800");
+  res.send(buf);
+}));
+
 app.use(cookieSession({ name: "ts", keys: [SESSION_SECRET || "missing"], httpOnly: true, sameSite: "lax", maxAge: 7 * 24 * 3600 * 1000 }));
 const me = req => req.session.user || null;
 const admin = (req, res, next) => me(req)?.role === "admin" ? next() : res.status(403).json({ error: "Admin only" });
@@ -174,21 +188,25 @@ async function dl(path, opt = {}) {
 const noKey = (req, res, next) => process.env.DLGROS_API_KEY ? next() : res.status(400).json({ error: "DLGROS_API_KEY is missing on Netlify." });
 const dlError = d => [d.error_code || d.code, d.message || d.error].filter(Boolean).join(": ") || "Rejected by DLGros";
 
+const absUrl = u => { if (typeof u !== "string" || !u.trim()) return ""; u = u.trim(); if (u.startsWith("//")) u = "https:" + u; else if (u.startsWith("/")) u = "https://dlgros.com" + u; else if (!/^https?:/.test(u)) u = "https://dlgros.com/" + u; return u.replace(/^http:/, "https:"); };
+
 app.post("/api/admin/dlgros/import", admin, noKey, wrap(async (req, res) => {
   const { ok, d } = await dl("/dropshipping/products?only_selected=1");
   if (!ok) return res.status(400).json({ error: dlError(d) });
-  let added = 0, updated = 0, hidden = 0;
+  let added = 0, updated = 0, hidden = 0, noimage = 0;
   for (const p of d.products || []) {
-    const imgs = JSON.stringify([...new Set([p.image_url, ...(p.gallery || [])].filter(Boolean))].slice(0, 4));
+    const raw = [p.image_url, p.image, p.main_image, p.thumbnail, ...(Array.isArray(p.gallery) ? p.gallery : []), ...(Array.isArray(p.images) ? p.images : [])].map(x => absUrl(typeof x === "string" ? x : x?.url)).filter(Boolean);
+    const imgs = raw.length ? JSON.stringify([...new Set(raw)].slice(0, 4).map(x => "/api/dlimg?u=" + encodeURIComponent(x))) : "";
+    if (!raw.length) noimage++;
     const stock = Math.max(0, Math.floor(Number(p.available_stock)) || 0), cost = Number(p.wholesale_price) || 0, rec = Number(p.recommended_price) || 0;
     if (!p.sku || !p.name) continue;
-    const r = await q("UPDATE products SET stock=$1,cost=$2 WHERE dlgros_sku=$3 RETURNING id", [stock, cost, p.sku]);
+    const r = await q("UPDATE products SET stock=$1,cost=$2,image=CASE WHEN $4::text<>'' AND (COALESCE(image,'') IN ('','[]') OR image LIKE '%dlgros.com%') THEN $4::text ELSE image END WHERE dlgros_sku=$3 RETURNING id", [stock, cost, p.sku, imgs]);
     if (r.length) { updated++; continue; }
     await q("INSERT INTO products(name,category,price,old_price,image,description,stock,dlgros_sku,cost,active) VALUES($1,'home',$2,0,$3,$4,$5,$6,$7,$8)",
       [p.name, rec > 0 ? rec : Math.ceil(cost * 1.6), imgs, p.description || "", stock, p.sku, cost, rec > 0 ? 1 : 0]);
     added++; if (!(rec > 0)) hidden++;
   }
-  res.json({ added, updated, hidden });
+  res.json({ added, updated, hidden, noimage });
 }));
 
 app.post("/api/admin/orders/:id/dlgros", admin, noKey, wrap(async (req, res) => {

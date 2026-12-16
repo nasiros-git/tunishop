@@ -177,16 +177,18 @@ const dlError = d => [d.error_code || d.code, d.message || d.error].filter(Boole
 app.post("/api/admin/dlgros/import", admin, noKey, wrap(async (req, res) => {
   const { ok, d } = await dl("/dropshipping/products?only_selected=1");
   if (!ok) return res.status(400).json({ error: dlError(d) });
-  let added = 0, updated = 0;
+  let added = 0, updated = 0, hidden = 0;
   for (const p of d.products || []) {
     const imgs = JSON.stringify([...new Set([p.image_url, ...(p.gallery || [])].filter(Boolean))].slice(0, 4));
-    const r = await q("UPDATE products SET stock=$1,cost=$2 WHERE dlgros_sku=$3 RETURNING id", [p.available_stock, p.wholesale_price, p.sku]);
+    const stock = Math.max(0, Math.floor(Number(p.available_stock)) || 0), cost = Number(p.wholesale_price) || 0, rec = Number(p.recommended_price) || 0;
+    if (!p.sku || !p.name) continue;
+    const r = await q("UPDATE products SET stock=$1,cost=$2 WHERE dlgros_sku=$3 RETURNING id", [stock, cost, p.sku]);
     if (r.length) { updated++; continue; }
-    await q("INSERT INTO products(name,category,price,old_price,image,description,stock,dlgros_sku,cost) VALUES($1,'home',$2,0,$3,$4,$5,$6,$7)",
-      [p.name, p.recommended_price, imgs, p.description || "", p.available_stock, p.sku, p.wholesale_price]);
-    added++;
+    await q("INSERT INTO products(name,category,price,old_price,image,description,stock,dlgros_sku,cost,active) VALUES($1,'home',$2,0,$3,$4,$5,$6,$7,$8)",
+      [p.name, rec > 0 ? rec : Math.ceil(cost * 1.6), imgs, p.description || "", stock, p.sku, cost, rec > 0 ? 1 : 0]);
+    added++; if (!(rec > 0)) hidden++;
   }
-  res.json({ added, updated });
+  res.json({ added, updated, hidden });
 }));
 
 app.post("/api/admin/orders/:id/dlgros", admin, noKey, wrap(async (req, res) => {

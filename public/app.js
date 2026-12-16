@@ -2,7 +2,7 @@ let products=[],cart=JSON.parse(localStorage.getItem("ts-cart")||"[]"),wish=JSON
 const cartSub=()=>cart.reduce((a,x)=>a+(cache[x.id]?cache[x.id].price*x.qty:0),0);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const imgs=p=>!p.image?[]:p.image.startsWith("[")?JSON.parse(p.image):[p.image];
-const pic=(p,st)=>imgs(p)[0]?`<img src="${esc(imgs(p)[0])}" style="${st}">`:esc(p.emoji);
+const pic=(p,st)=>imgs(p)[0]?`<img referrerpolicy="no-referrer" src="${esc(imgs(p)[0])}" style="${st}">`:esc(p.emoji);
 const $=s=>document.querySelector(s),money=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" DT";
 const cats=[["📱","Phones & Accessories","electronics"],["💻","Computers & Laptops","electronics"],["🎧","Audio & Headphones","electronics"],["⌚","Smart Watches","electronics"],["🍳","Home Appliances","home"],["🎮","Gaming","gaming"],["🧥","Fashion & Clothing","fashion"],["👟","Shoes","fashion"],["💄","Beauty & Personal Care","beauty"],["⚽","Sports & Outdoor","sports"]];
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove("show"),2200)}
@@ -20,7 +20,7 @@ $("#search").addEventListener("input",()=>{main.style.display="";box.style.displ
 const r=await fetch("/api/products/"+encodeURIComponent(id));if(!r.ok){box.innerHTML=`<h2>Product not available</h2><a class="cta" href="/">Back to the store</a>`;return}
 const p=await r.json();cache[p.id]=p;const g=imgs(p);document.title=p.name+" — TuniShop";
 box.innerHTML=`<p><a href="/">← Back to the store</a></p><div class="pimg" style="height:420px">${pic(p,"max-width:100%;max-height:100%").replace("<img ",'<img id="mainImg" ')}</div>
-<div style="display:flex;gap:8px;margin-top:8px">${g.length>1?g.map(x=>`<img src="${esc(x)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="$('#mainImg').src=this.src">`).join(""):""}</div>
+<div style="display:flex;gap:8px;margin-top:8px">${g.length>1?g.map(x=>`<img referrerpolicy="no-referrer" src="${esc(x)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="$('#mainImg').src=this.src">`).join(""):""}</div>
 <h2>${esc(p.name)}</h2><div class="price">${money(p.price)} ${p.old_price>p.price?`<span class="old">${money(p.old_price)}</span>`:""}</div><p style="white-space:pre-line">${esc(p.description)}</p><p>${p.stock>0?p.stock+" in stock":"Out of stock"}</p>
 ${p.stock>0?`<div class="qty" style="margin:15px 0"><b>Quantity</b><button onclick="stepQty(-1)">−</button><input id="qty" type="number" value="1" min="1" max="${Math.min(p.max_qty||99,p.stock)}" style="width:70px;text-align:center;padding:6px"><button onclick="stepQty(1)">+</button></div><button class="primary" onclick="buy(${p.id})">Order now</button> <button class="filter" onclick="addQty(${p.id})">Add to cart</button> `:""}<button class="filter" onclick="copyLink(${p.id})">Copy link</button>`}
 const getQty=()=>{const i=$("#qty"),n=Math.max(1,Math.min(Number(i.max),Math.floor(Number(i.value))||1));i.value=n;return n};

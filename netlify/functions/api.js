@@ -220,6 +220,6 @@ app.post("/api/admin/orders/:id/dlgros-status", admin, noKey, wrap(async (req, r
   res.json({ ok: true });
 }));
 
-app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: "Server error. Check the Netlify function logs." }); });
+app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: me(req)?.role === "admin" ? "Server error: " + (err.name === "TimeoutError" ? "DLGros did not answer in time, try again." : err.message) : "Server error." }); });
 
 module.exports.handler = serverless(app, { binary: ["image/*"] });

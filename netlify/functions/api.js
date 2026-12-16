@@ -9,6 +9,10 @@ const pool = new Pool({ connectionString: DATABASE_URL, max: 1 });
 pool.on("error", e => console.error(e));
 const q = async (text, params) => (await pool.query(text, params)).rows;
 
+const FEE = Number(process.env.DELIVERY_FEE ?? 8);
+const GOV = ["Ariana","Béja","Ben Arous","Bizerte","Gabès","Gafsa","Jendouba","Kairouan","Kasserine","Kébili","Le Kef","Mahdia","La Manouba","Médenine","Monastir","Nabeul","Sfax","Sidi Bouzid","Siliana","Sousse","Tataouine","Tozeur","Tunis","Zaghouan"];
+const PUB = "id,name,category,price,old_price,emoji,image,description,stock,active,CASE WHEN COALESCE(dlgros_sku,'')<>'' THEN 9 ELSE 99 END AS max_qty";
+
 let ready;
 async function setup() {
   await q(`
@@ -20,6 +24,7 @@ async function setup() {
     status TEXT NOT NULL DEFAULT 'pending', total DOUBLE PRECISION NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
   CREATE TABLE IF NOT EXISTS order_items (id SERIAL PRIMARY KEY, order_id INTEGER NOT NULL, product_id INTEGER NOT NULL, name TEXT NOT NULL, price DOUBLE PRECISION NOT NULL, quantity INTEGER NOT NULL);
   `);
+  await q(`ALTER TABLE products ADD COLUMN IF NOT EXISTS dlgros_sku TEXT; ALTER TABLE products ADD COLUMN IF NOT EXISTS cost DOUBLE PRECISION DEFAULT 0; ALTER TABLE orders ADD COLUMN IF NOT EXISTS governorate TEXT DEFAULT ''; ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_fee DOUBLE PRECISION DEFAULT 0; ALTER TABLE order_items ADD COLUMN IF NOT EXISTS sku TEXT; ALTER TABLE order_items ADD COLUMN IF NOT EXISTS dlgros_ref TEXT; ALTER TABLE order_items ADD COLUMN IF NOT EXISTS tracking TEXT; ALTER TABLE order_items ADD COLUMN IF NOT EXISTS dlgros_status TEXT;`);
   if (!(await q("SELECT 1 FROM users WHERE role='admin'")).length)
     await q("INSERT INTO users(name,email,password,role) VALUES($1,$2,$3,'admin') ON CONFLICT (email) DO NOTHING",
       ["TuniShop Admin", ADMIN_EMAIL.toLowerCase(), bcrypt.hashSync(ADMIN_PASSWORD, 10)]);
@@ -51,6 +56,7 @@ const me = req => req.session.user || null;
 const admin = (req, res, next) => me(req)?.role === "admin" ? next() : res.status(403).json({ error: "Admin only" });
 const safe = u => ({ id: u.id, name: u.name, email: u.email, role: u.role });
 
+app.get("/api/config", (req, res) => res.json({ delivery_fee: FEE }));
 app.get("/api/session", (req, res) => res.json({ user: me(req) }));
 app.post("/api/register", wrap(async (req, res) => {
   const { name, email, password } = req.body;
@@ -68,19 +74,19 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({ ok: true 
 
 app.get("/api/products", wrap(async (req, res) => {
   const s = String(req.query.q || "").trim().toLowerCase(), cat = req.query.category || "all";
-  let rows = await q("SELECT * FROM products WHERE active=1 ORDER BY id DESC");
+  let rows = await q(`SELECT ${PUB} FROM products WHERE active=1 ORDER BY id DESC`);
   if (cat !== "all") rows = rows.filter(x => x.category === cat);
   if (s) rows = rows.filter(x => x.name.toLowerCase().includes(s) || (x.description || "").toLowerCase().includes(s));
   res.json(rows);
 }));
 app.get("/api/products/:id", wrap(async (req, res) => {
-  const [p] = await q("SELECT * FROM products WHERE id=$1 AND active=1", [Number(req.params.id) || 0]);
+  const [p] = await q(`SELECT ${PUB} FROM products WHERE id=$1 AND active=1`, [Number(req.params.id) || 0]);
   p ? res.json(p) : res.status(404).json({ error: "Product not found" });
 }));
 
 app.post("/api/orders", wrap(async (req, res) => {
-  const { customer_name, phone, address, items } = req.body;
-  if (!customer_name || !phone || !address || !Array.isArray(items) || !items.length)
+  const { customer_name, phone, address, governorate, items } = req.body;
+  if (!customer_name || !phone || !address || !GOV.includes(governorate) || !Array.isArray(items) || !items.length)
     return res.status(400).json({ error: "Please complete your information." });
   const c = await pool.connect();
   try {
@@ -90,15 +96,17 @@ app.post("/api/orders", wrap(async (req, res) => {
       const qty = Math.max(1, Math.min(99, Math.floor(Number(item.qty)) || 1));
       const { rows: [p] } = await c.query("UPDATE products SET stock=stock-$1 WHERE id=$2 AND active=1 AND stock>=$1 RETURNING *", [qty, Number(item.id) || 0]);
       if (!p) { await c.query("ROLLBACK"); return res.status(400).json({ error: "A product is unavailable or out of stock." }); }
+      if (p.dlgros_sku && qty > 9) { await c.query("ROLLBACK"); return res.status(400).json({ error: `Maximum 9 units per order for ${p.name}.` }); }
       total += p.price * qty; lines.push({ p, qty });
     }
-    const { rows: [o] } = await c.query("INSERT INTO orders(user_id,customer_name,phone,address,total) VALUES($1,$2,$3,$4,$5) RETURNING id",
-      [me(req)?.id || null, customer_name, phone, address, total]);
+    total += FEE;
+    const { rows: [o] } = await c.query("INSERT INTO orders(user_id,customer_name,phone,address,governorate,total,delivery_fee) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+      [me(req)?.id || null, customer_name, phone, address, governorate, total, FEE]);
     for (const x of lines)
-      await c.query("INSERT INTO order_items(order_id,product_id,name,price,quantity) VALUES($1,$2,$3,$4,$5)", [o.id, x.p.id, x.p.name, x.p.price, x.qty]);
+      await c.query("INSERT INTO order_items(order_id,product_id,name,price,quantity,sku) VALUES($1,$2,$3,$4,$5,$6)", [o.id, x.p.id, x.p.name, x.p.price, x.qty, x.p.dlgros_sku || ""]);
     await c.query("COMMIT");
-    const text = [`Nouvelle commande #${o.id}`, `Nom: ${customer_name}`, `Tel: ${phone}`, `Adresse: ${address}`, "",
-      ...lines.map(x => `- ${x.p.name} x${x.qty} = ${(x.p.price * x.qty).toFixed(2)} DT`), "", `Total: ${total.toFixed(2)} DT`].join("\n");
+    const text = [`Nouvelle commande #${o.id}`, `Nom: ${customer_name}`, `Tel: ${phone}`, `Gouvernorat: ${governorate}`, `Adresse: ${address}`, "",
+      ...lines.map(x => `- ${x.p.name} x${x.qty} = ${(x.p.price * x.qty).toFixed(2)} DT`), `Livraison: ${FEE.toFixed(2)} DT`, "", `Total: ${total.toFixed(2)} DT`].join("\n");
     res.json({ ok: true, orderId: o.id, total, whatsapp: "https://wa.me/" + (process.env.WHATSAPP_NUMBER || "21655537759") + "?text=" + encodeURIComponent(text) });
   } catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; }
   finally { c.release(); }
@@ -152,6 +160,63 @@ app.get("/api/admin/orders", admin, wrap(async (req, res) => {
 app.put("/api/admin/orders/:id", admin, wrap(async (req, res) => {
   if (!["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].includes(req.body.status)) return res.status(400).json({ error: "Invalid status" });
   await q("UPDATE orders SET status=$1 WHERE id=$2", [req.body.status, Number(req.params.id)]);
+  res.json({ ok: true });
+}));
+
+
+// ---- DLGros dropshipping ----
+const DL = "https://dlgros.com/api/v1";
+async function dl(path, opt = {}) {
+  const r = await fetch(DL + path, { ...opt, headers: { Authorization: "Bearer " + process.env.DLGROS_API_KEY, "Content-Type": "application/json", Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok && d.success !== false, d };
+}
+const noKey = (req, res, next) => process.env.DLGROS_API_KEY ? next() : res.status(400).json({ error: "DLGROS_API_KEY is missing on Netlify." });
+const dlError = d => [d.error_code || d.code, d.message || d.error].filter(Boolean).join(": ") || "Rejected by DLGros";
+
+app.post("/api/admin/dlgros/import", admin, noKey, wrap(async (req, res) => {
+  const { ok, d } = await dl("/dropshipping/products?only_selected=1");
+  if (!ok) return res.status(400).json({ error: dlError(d) });
+  let added = 0, updated = 0;
+  for (const p of d.products || []) {
+    const imgs = JSON.stringify([...new Set([p.image_url, ...(p.gallery || [])].filter(Boolean))].slice(0, 4));
+    const r = await q("UPDATE products SET stock=$1,cost=$2 WHERE dlgros_sku=$3 RETURNING id", [p.available_stock, p.wholesale_price, p.sku]);
+    if (r.length) { updated++; continue; }
+    await q("INSERT INTO products(name,category,price,old_price,image,description,stock,dlgros_sku,cost) VALUES($1,'home',$2,0,$3,$4,$5,$6,$7)",
+      [p.name, p.recommended_price, imgs, p.description || "", p.available_stock, p.sku, p.wholesale_price]);
+    added++;
+  }
+  res.json({ added, updated });
+}));
+
+app.post("/api/admin/orders/:id/dlgros", admin, noKey, wrap(async (req, res) => {
+  const [o] = await q("SELECT * FROM orders WHERE id=$1", [Number(req.params.id)]);
+  if (!o) return res.status(404).json({ error: "Order not found" });
+  const items = await q("SELECT * FROM order_items WHERE order_id=$1 AND COALESCE(sku,'')<>'' AND dlgros_ref IS NULL", [o.id]);
+  if (!items.length) return res.status(400).json({ error: "Nothing left to send to DLGros for this order." });
+  const [first] = await q("SELECT id FROM order_items WHERE order_id=$1 AND COALESCE(sku,'')<>'' ORDER BY id LIMIT 1", [o.id]);
+  const feeId = first?.id;
+  const results = await Promise.all(items.map(async i => {
+    try {
+      const { ok, d } = await dl("/dropshipping/orders", { method: "POST", body: JSON.stringify({
+        external_order_id: `TS-${o.id}-${i.id}`, customer_name: o.customer_name, customer_phone: o.phone.replace(/\D/g, "").replace(/^216(?=\d{8}$)/, ""),
+        governorate: o.governorate, delivery_address: o.address, sku: i.sku, quantity: i.quantity,
+        cod_amount: Number((i.price * i.quantity + (i.id === feeId ? (o.delivery_fee || 0) : 0)).toFixed(3)), allow_open_package: true }) });
+      if (!ok) return { name: i.name, ok: false, error: dlError(d) };
+      await q("UPDATE order_items SET dlgros_ref=$1,tracking=$2,dlgros_status=$3 WHERE id=$4", [d.order_reference, d.tracking_number, d.status, i.id]);
+      return { name: i.name, ok: true, tracking: d.tracking_number };
+    } catch (e) { return { name: i.name, ok: false, error: "No answer from DLGros. Check your DLGros account before retrying." }; }
+  }));
+  if (results.every(r => r.ok)) await q("UPDATE orders SET status='confirmed' WHERE id=$1 AND status='pending'", [o.id]);
+  res.json({ results });
+}));
+
+app.post("/api/admin/orders/:id/dlgros-status", admin, noKey, wrap(async (req, res) => {
+  const items = await q("SELECT * FROM order_items WHERE order_id=$1 AND dlgros_ref IS NOT NULL", [Number(req.params.id)]);
+  await Promise.all(items.map(async i => {
+    const { ok, d } = await dl("/dropshipping/orders/" + encodeURIComponent(i.dlgros_ref)).catch(() => ({ ok: false }));
+    if (ok) await q("UPDATE order_items SET dlgros_status=$1,tracking=COALESCE($2,tracking) WHERE id=$3", [d.status_label || d.status, d.tracking_number, i.id]);
+  }));
   res.json({ ok: true });
 }));
 

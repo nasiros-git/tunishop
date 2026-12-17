@@ -214,3 +214,130 @@ footer{grid-template-columns:1fr 1fr;padding:28px 18px;gap:15px}
 @media (max-width: 420px) {
   .adminPage .productGrid { grid-template-columns: 1fr; }
 }
+
+/* FINAL: Admin product cards styled to match the TuniShop storefront */
+.adminPage #panel .productGrid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  align-items: stretch;
+}
+.adminPage #panel .productCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid #e7e8ec;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: none;
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+.adminPage #panel .productCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px #00000010;
+  border-color: #e7e8ec;
+}
+.adminPage #panel .productVisual {
+  height: 205px;
+  flex: 0 0 205px;
+  border-radius: 13px;
+  background: #f5f6f8;
+  position: relative;
+  overflow: hidden;
+}
+.adminPage #panel .productVisual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+.adminPage #panel .productState {
+  top: 10px;
+  left: 10px;
+  right: auto;
+  border-radius: 5px;
+  padding: 5px 7px;
+  background: #e60000;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.adminPage #panel .productState.off { background: #6b7280; }
+.adminPage #panel .productInfo {
+  flex: 1;
+  padding: 9px 0 10px;
+}
+.adminPage #panel .productCategory {
+  margin-bottom: 5px;
+  color: #777;
+  font-size: 11px;
+}
+.adminPage #panel .productName {
+  min-height: 38px;
+  color: #171923;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.adminPage #panel .productMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 7px;
+}
+.adminPage #panel .productPrice {
+  color: #171923;
+  font-size: 20px;
+  font-weight: 900;
+}
+.adminPage #panel .productStock {
+  color: #858585;
+  font-size: 12px;
+}
+.adminPage #panel .productActions {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin-top: auto;
+}
+.adminPage #panel .productActions button {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 8px;
+  background: #111827;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.adminPage #panel .productActions button:hover { background: #e60000; }
+.adminPage #panel .productActions button.delete {
+  border: 1px solid #e7e8ec;
+  background: #fff;
+  color: #555;
+}
+.adminPage #panel .productActions button.delete:hover {
+  border-color: #e60000;
+  background: #e60000;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .adminPage #panel .productGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 760px) {
+  .adminPage #panel .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .adminPage #panel .productVisual { height: 150px; flex-basis: 150px; }
+  .adminPage #panel .productCard { padding: 9px; }
+  .adminPage #panel .productName { font-size: 13px; }
+  .adminPage #panel .productPrice { font-size: 16px; }
+  .adminPage #panel .productActions { gap: 5px; }
+  .adminPage #panel .productActions button { font-size: 10px; padding: 9px 4px; }
+}
+@media (max-width: 420px) {
+  .adminPage #panel .productGrid { grid-template-columns: 1fr !important; }
+}

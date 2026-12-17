@@ -1,65 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#e60000">
-  <meta name="description" content="TuniShop store administration dashboard">
-  <title>TuniShop — Admin Control Center</title>
+  <meta name="theme-color" content="#ed1235">
+  <meta name="description" content="TuniShop professional store administration dashboard">
+  <title>TuniShop — Admin Dashboard</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="adminPage">
   <div class="adminShell">
     <aside class="adminSidebar">
       <a class="adminBrand" href="/" aria-label="TuniShop home">
-        <span class="adminBrandMark">T</span>
+        <span class="adminBrandMark">🛍</span>
         <span>Tuni<span>Shop</span></span>
       </a>
-      <div class="adminWorkspace">
-        <span class="adminWorkspaceDot"></span>
-        <span><b>STORE WORKSPACE</b><small>Management panel</small></span>
-      </div>
-      <div class="adminSideLabel">MANAGEMENT</div>
-      <button class="adminSideLink active" type="button" id="ordersTab"><span class="sideIcon">▤</span>Orders</button>
-      <button class="adminSideLink" type="button" id="productsTab"><span class="sideIcon">▦</span>Products</button>
+      <div class="adminBrandCaption">ADMIN PANEL</div>
+      <div class="adminSideLabel">GESTION DE LA BOUTIQUE</div>
+      <button class="adminSideLink active" type="button" id="ordersTab"><span class="sideIcon">▤</span>Commandes</button>
+      <button class="adminSideLink" type="button" id="productsTab"><span class="sideIcon">▦</span>Produits</button>
       <div class="adminSideBottom">
-        <a class="adminSideLink" href="/">↗ <span>View Store</span></a>
-        <button class="adminSideLink" type="button" id="logout">⇥ <span>Logout</span></button>
+        <a class="adminSideLink" href="/"><span class="sideIcon">↗</span>Voir la boutique</a>
+        <button class="adminSideLink" type="button" id="logout"><span class="sideIcon">⇥</span>Déconnexion</button>
       </div>
+      <div class="adminSidebarPromo"><span>✦</span><b>TuniShop Pro</b><small>Votre boutique, mieux organisée.</small></div>
     </aside>
 
     <main class="adminMain">
-      <div class="adminTopline">
-        <div class="adminBreadcrumb">Workspace <span>/</span> <b>Overview</b></div>
-        <div class="adminHeaderRight"><span class="adminLiveDot"></span><span>System</span><b>Admin panel</b></div>
+      <div class="adminTopbar">
+        <div class="adminBreadcrumb">TUNISHOP <span>/</span> <b>ESPACE ADMIN</b></div>
+        <div class="adminHeaderRight"><span class="adminLiveDot"></span> Système en ligne <span class="adminTopDivider"></span> Administrateur</div>
       </div>
+
       <header class="adminHeader">
         <div>
-          <div class="adminEyebrow">YOUR STORE AT A GLANCE</div>
-          <h1>Dashboard <span class="adminTitleMark">.</span></h1>
-          <p>Monitor performance and manage your TuniShop store.</p>
+          <div class="adminEyebrow">VOTRE BOUTIQUE EN UN COUP D’ŒIL</div>
+          <h1>Bonjour, Admin ! <span>👋</span></h1>
+          <p>Voici un aperçu de votre boutique aujourd’hui.</p>
         </div>
-        <div class="adminHeaderNote"><span class="adminHeaderNoteIcon">✦</span><span><b>Control center</b><small>Everything in one place</small></span></div>
+        <a class="adminStoreButton" href="/">↗ Voir la boutique</a>
       </header>
 
-      <section class="adminStats" id="stats" aria-label="Store statistics">
-        <div class="stat"><small>Loading statistics</small><b>—</b></div>
+      <section class="adminStats" id="stats" aria-label="Statistiques de la boutique">
+        <div class="stat"><small>Chargement des statistiques</small><b>—</b></div>
       </section>
 
       <section class="adminContent">
         <div class="adminContentHead">
           <div>
-            <div class="adminSectionKicker">OPERATIONS</div>
-            <h2>Store management</h2>
-            <p>Keep your orders and product catalog up to date.</p>
+            <div class="adminSectionKicker">GESTION</div>
+            <h2>Activité de la boutique</h2>
+            <p>Gérez vos commandes et votre catalogue depuis un seul espace.</p>
           </div>
           <div class="adminActionButtons">
-            <button class="primary adminAddButton" id="addProduct" type="button">＋ Add Product</button>
+            <button class="primary adminAddButton" id="addProduct" type="button">＋ Ajouter un produit</button>
           </div>
         </div>
+        <div class="adminTabs"><span class="adminTabsHint">ESPACE DE TRAVAIL</span></div>
         <div id="panel" class="adminPanel" aria-live="polite"></div>
       </section>
-      <footer class="adminFooter"><span>© TuniShop</span><span>STORE MANAGEMENT SYSTEM <i></i></span></footer>
+      <footer class="adminFooter"><span>© TuniShop</span><span>ADMINISTRATION DE LA BOUTIQUE <i></i></span></footer>
     </main>
   </div>
   <script src="/admin.js"></script>

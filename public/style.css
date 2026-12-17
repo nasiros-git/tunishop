@@ -164,3 +164,30 @@ footer{grid-template-columns:1fr 1fr;padding:28px 18px;gap:15px}
 @media(max-width:1050px){.adminPage .adminSidebar{width:220px;flex-basis:220px}.adminPage .adminStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.adminPage .adminShell{display:block}.adminPage .adminSidebar{position:relative;width:100%;height:auto;min-height:0;padding:10px 12px;display:flex;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #eee;gap:5px}.adminPage .adminBrand{height:42px;font-size:19px;padding:0 4px;margin-right:auto}.adminPage .adminBrandMark{width:34px;height:34px;font-size:18px}.adminPage .adminBrandCaption,.adminPage .adminSideLabel,.adminPage .adminSideBottom,.adminPage .adminSidebarPromo{display:none}.adminPage .adminSidebar>.adminSideLink{width:auto;padding:9px 10px;font-size:11px;margin:0}.adminPage .adminSidebar>.adminSideLink .sideIcon{display:none}.adminPage .adminMain{padding:0 12px 18px}.adminPage .adminTopbar{height:52px;margin-bottom:20px}.adminPage .adminHeader{align-items:flex-start;margin-bottom:18px}.adminPage .adminHeader h1{font-size:23px}.adminPage .adminHeaderRight{font-size:0;padding:8px}.adminPage .adminHeaderRight .adminLiveDot{margin:0}.adminPage .adminTopDivider,.adminPage .adminHeaderRight{gap:0}.adminPage .adminStats{gap:9px;margin-bottom:15px}.adminPage .stat{padding:13px;min-height:90px}.adminPage .stat b{font-size:19px}.adminPage .stat small{font-size:9px}.adminPage .adminContent{padding:15px 12px;border-radius:13px}.adminPage .adminContentHead{align-items:flex-start}.adminPage .adminContentHead h2{font-size:16px}.adminPage .adminAddButton{font-size:11px;padding:10px}.adminPage .adminToolbar .filter{display:inline-block}.adminPage .adminTable{min-width:800px}}
 @media(max-width:390px){.adminPage .adminHeaderRight,.adminPage .adminStoreButton{display:none}.adminPage .adminBrand{font-size:17px}.adminPage .adminSidebar>.adminSideLink{padding:8px;font-size:10px}.adminPage .adminContentHead{flex-direction:column}.adminPage .adminActionButtons{justify-content:flex-start}}
+
+/* TuniShop product catalogue cards */
+.adminPage .productTools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0 20px}
+.adminPage .productTools .productSearch{flex:1;min-width:220px;max-width:390px;border:1px solid #e8e8ed;border-radius:10px;padding:11px 14px;background:#fff;color:#252936;font:inherit;outline:none}
+.adminPage .productTools .productSearch:focus{border-color:#e60000;box-shadow:0 0 0 3px #e6000012}
+.adminPage .productTools .productCount{font-size:12px;color:#858995;font-weight:700}
+.adminPage .productGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:17px}
+.adminPage .productCard{min-width:0;overflow:hidden;background:#fff;border:1px solid #ededf1;border-radius:15px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.adminPage .productCard:hover{transform:translateY(-3px);border-color:#ffd0d0;box-shadow:0 12px 28px #2424380d}
+.adminPage .productVisual{height:180px;background:#f7f7f9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.adminPage .productVisual img{width:100%;height:100%;object-fit:contain;padding:12px}
+.adminPage .productEmoji{font-size:52px}
+.adminPage .productState{position:absolute;top:11px;left:11px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:850;background:#eaf8ef;color:#21834a}
+.adminPage .productState.off{background:#fff0f0;color:#d22}
+.adminPage .productInfo{padding:14px}
+.adminPage .productCategory{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#999daa;font-weight:800}
+.adminPage .productName{font-size:14px;font-weight:850;color:#262936;line-height:1.4;margin:6px 0 12px;min-height:39px;overflow-wrap:anywhere}
+.adminPage .productMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #f0f0f2;padding-top:11px}
+.adminPage .productPrice{font-size:16px;font-weight:900;color:#df1010}
+.adminPage .productStock{font-size:11px;color:#737987;font-weight:700}
+.adminPage .productActions{display:flex;gap:8px;padding:0 14px 14px}
+.adminPage .productActions button{flex:1;border:1px solid #f1caca;background:#fff6f6;color:#d90000;border-radius:8px;padding:9px 8px;font-size:11px;font-weight:850;cursor:pointer}
+.adminPage .productActions button:hover{background:#e60000;color:white}
+.adminPage .productActions button.delete{border-color:#eee;background:#fff;color:#777}
+.adminPage .productActions button.delete:hover{background:#333;color:#fff;border-color:#333}
+.adminPage .productEmpty{grid-column:1/-1;text-align:center;padding:42px 15px;color:#8b909b;background:#fafafa;border:1px dashed #dedee5;border-radius:13px}
+@media(max-width:600px){.adminPage .productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.adminPage .productVisual{height:135px}.adminPage .productInfo{padding:10px}.adminPage .productActions{padding:0 10px 10px;gap:5px}.adminPage .productActions button{font-size:10px;padding:8px 4px}.adminPage .productName{font-size:12px;min-height:34px}.adminPage .productPrice{font-size:14px}}

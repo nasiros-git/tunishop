@@ -170,3 +170,89 @@ footer{grid-template-columns:1fr 1fr;padding:28px 18px;gap:15px}
  .adminPage .adminTable{min-width:820px}.adminPage .adminFooter{padding-top:13px}
 }
 @media(max-width:380px){.adminPage .adminHeaderRight{display:none}.adminPage .adminSidebar>.adminSideLink{padding:7px;font-size:10px}.adminPage .adminBrand{font-size:16px}}
+
+
+/* ===== TuniShop Pro Admin Experience ===== */
+.adminPage{
+  --adm-red:#e60000;--adm-ink:#171a22;--adm-muted:#858b98;--adm-line:#eceef2;
+  background:#f4f5f8;
+  background-image:radial-gradient(ellipse at 80% -10%,rgba(230,0,0,.055),transparent 34%);
+}
+.adminPage .adminShell{grid-template-columns:248px minmax(0,1fr)}
+.adminPage .adminSidebar{
+  padding:25px 17px 18px;background:rgba(255,255,255,.96);
+  box-shadow:8px 0 28px rgba(20,24,35,.025);border-right:1px solid #e9ebef;
+}
+.adminPage .adminBrand{height:56px;margin-bottom:24px;font-size:23px;letter-spacing:-1px}
+.adminPage .adminBrandMark{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#ff3030,#cf0000);box-shadow:0 7px 17px rgba(230,0,0,.2)}
+.adminPage .adminWorkspace{
+  display:flex;align-items:center;gap:10px;margin:0 2px 22px;padding:12px 11px;
+  border:1px solid #f0e5e5;border-radius:12px;background:linear-gradient(110deg,#fff8f8,#fff);
+}
+.adminPage .adminWorkspaceDot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#e60000;box-shadow:0 0 0 4px #ffe7e7}
+.adminPage .adminWorkspace b,.adminPage .adminWorkspace small{display:block}
+.adminPage .adminWorkspace b{font-size:10px;letter-spacing:.7px;color:#30333c}
+.adminPage .adminWorkspace small{margin-top:3px;color:#9a9eaa;font-size:10px}
+.adminPage .adminSideLabel{padding:0 11px 9px;font-size:9px;letter-spacing:1.35px;color:#a0a4ae}
+.adminPage .adminSideLink{min-height:45px;border-radius:10px;font-size:12px}
+.adminPage .adminSideLink.active{background:linear-gradient(90deg,#fff0f0,#fff7f7);box-shadow:inset 3px 0 #e60000,0 3px 10px rgba(230,0,0,.035)}
+.adminPage .sideIcon{font-size:17px}
+.adminPage .adminMain{max-width:1680px;padding:27px clamp(22px,3.4vw,52px) 20px}
+.adminPage .adminTopline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+.adminPage .adminBreadcrumb{font-size:11px;color:#9a9eaa;font-weight:600}
+.adminPage .adminBreadcrumb span{padding:0 8px;color:#c3c6ce}
+.adminPage .adminBreadcrumb b{color:#414651;font-weight:750}
+.adminPage .adminHeaderRight{gap:8px;padding:8px 12px;background:#fff;border-color:#e9ebef;font-size:10px}
+.adminPage .adminHeaderRight b{padding-left:8px;border-left:1px solid #e9ebef;color:#343944}
+.adminPage .adminHeader{align-items:flex-end;margin-bottom:25px}
+.adminPage .adminEyebrow{font-size:9px;letter-spacing:1.6px;font-weight:900}
+.adminPage .adminHeader h1{margin:8px 0 5px;font-size:34px;letter-spacing:-1.3px;font-weight:900}
+.adminPage .adminTitleMark{color:#e60000}
+.adminPage .adminHeader p{font-size:12px;color:#8a8f9b}
+.adminPage .adminHeaderNote{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid #eceef2;border-radius:12px;background:rgba(255,255,255,.8)}
+.adminPage .adminHeaderNoteIcon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#fff0f0;color:#e00000;font-size:16px}
+.adminPage .adminHeaderNote b,.adminPage .adminHeaderNote small{display:block}
+.adminPage .adminHeaderNote b{font-size:10px;color:#3b404b}
+.adminPage .adminHeaderNote small{margin-top:3px;color:#9a9eaa;font-size:9px}
+.adminPage .adminStats,.adminPage #stats{gap:14px;margin-bottom:23px}
+.adminPage .stat{padding:19px 19px 17px;border-radius:14px;border-color:#e9ebef;box-shadow:0 5px 18px rgba(25,30,45,.025);transition:transform .18s,box-shadow .18s}
+.adminPage .stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(25,30,45,.06)}
+.adminPage .stat small{font-size:10px;letter-spacing:.25px;text-transform:uppercase}
+.adminPage .stat b{margin-top:10px;font-size:27px;letter-spacing:-.8px}
+.adminPage .adminContent{padding:23px;border-radius:15px;border-color:#e9ebef;box-shadow:0 7px 24px rgba(25,30,45,.035)}
+.adminPage .adminContentHead{margin-bottom:19px}
+.adminPage .adminSectionKicker{margin-bottom:5px;color:#e00000;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.adminPage .adminContentHead h2{font-size:18px;letter-spacing:-.45px}
+.adminPage .adminContentHead p{font-size:11px}
+.adminPage .adminAddButton,.adminPage .primary{min-height:39px;padding:10px 15px;border-radius:9px;background:linear-gradient(135deg,#f01818,#d50000);box-shadow:0 5px 12px rgba(230,0,0,.16);font-size:11px}
+.adminPage .adminActionButtons .filter{min-height:38px;padding:9px 12px;border-radius:9px;font-size:10px}
+.adminPage .adminPanel{border-top:1px solid #f0f1f4;padding-top:17px}
+.adminPage #panel h3{margin:0 0 12px;font-size:14px}
+.adminPage .adminTable{border:1px solid #eaecf0;border-radius:11px;min-width:900px}
+.adminPage .adminTable th{padding:13px 12px;background:#f7f8fa;color:#777e8b;font-size:9px;letter-spacing:.7px}
+.adminPage .adminTable td{padding:13px 12px;font-size:10px;border-top-color:#f0f1f4}
+.adminPage .adminTable tr:hover td{background:#fffafa}
+.adminPage .adminTable select{border-radius:8px;padding:8px 10px;font-size:10px}
+.adminPage .adminTable button{border-radius:8px;padding:8px 10px;font-size:9px}
+.adminPage #panel .formGrid{gap:13px}
+.adminPage #panel .formGrid input,.adminPage #panel .formGrid select,.adminPage #panel .formGrid textarea{border-radius:9px;font-size:11px}
+.adminPage .adminFooter{display:flex;justify-content:space-between;align-items:center;padding:19px 3px 5px;font-size:9px;letter-spacing:.15px}
+.adminPage .adminFooter span:last-child{display:flex;align-items:center;gap:7px;font-size:8px;letter-spacing:1px}
+.adminPage .adminFooter i{width:6px;height:6px;border-radius:50%;background:#23b77a}
+@media(max-width:900px){
+ .adminPage .adminShell{grid-template-columns:205px minmax(0,1fr)}
+ .adminPage .adminMain{padding:22px 18px}
+ .adminPage .adminHeaderNote{display:none}
+}
+@media(max-width:640px){
+ .adminPage .adminShell{display:block}
+ .adminPage .adminSidebar{padding:8px 10px}
+ .adminPage .adminWorkspace{display:none}
+ .adminPage .adminTopline{margin-bottom:17px}
+ .adminPage .adminHeader{align-items:flex-start;margin-bottom:17px}
+ .adminPage .adminHeader h1{font-size:27px}
+ .adminPage .adminHeaderRight{font-size:9px}
+ .adminPage .adminContent{padding:15px 12px}
+ .adminPage .adminTable{min-width:850px}
+ .adminPage .adminFooter span:last-child{display:none}
+}

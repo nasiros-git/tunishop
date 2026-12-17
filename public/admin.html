@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#e60000">
   <meta name="description" content="TuniShop store administration dashboard">
-  <title>TuniShop Admin</title>
+  <title>TuniShop — Admin Control Center</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="adminPage">
@@ -15,7 +15,11 @@
         <span class="adminBrandMark">T</span>
         <span>Tuni<span>Shop</span></span>
       </a>
-      <div class="adminSideLabel">STORE MANAGEMENT</div>
+      <div class="adminWorkspace">
+        <span class="adminWorkspaceDot"></span>
+        <span><b>STORE WORKSPACE</b><small>Management panel</small></span>
+      </div>
+      <div class="adminSideLabel">MANAGEMENT</div>
       <button class="adminSideLink active" type="button" id="ordersTab"><span class="sideIcon">▤</span>Orders</button>
       <button class="adminSideLink" type="button" id="productsTab"><span class="sideIcon">▦</span>Products</button>
       <div class="adminSideBottom">
@@ -25,13 +29,17 @@
     </aside>
 
     <main class="adminMain">
+      <div class="adminTopline">
+        <div class="adminBreadcrumb">Workspace <span>/</span> <b>Overview</b></div>
+        <div class="adminHeaderRight"><span class="adminLiveDot"></span><span>System</span><b>Admin panel</b></div>
+      </div>
       <header class="adminHeader">
         <div>
-          <div class="adminEyebrow">TUNISHOP / STORE CONTROL</div>
-          <h1>Dashboard</h1>
-          <p>Manage your orders, products and store activity.</p>
+          <div class="adminEyebrow">YOUR STORE AT A GLANCE</div>
+          <h1>Dashboard <span class="adminTitleMark">.</span></h1>
+          <p>Monitor performance and manage your TuniShop store.</p>
         </div>
-        <div class="adminHeaderRight"><span class="adminLiveDot"></span> Admin panel</div>
+        <div class="adminHeaderNote"><span class="adminHeaderNoteIcon">✦</span><span><b>Control center</b><small>Everything in one place</small></span></div>
       </header>
 
       <section class="adminStats" id="stats" aria-label="Store statistics">
@@ -41,8 +49,9 @@
       <section class="adminContent">
         <div class="adminContentHead">
           <div>
+            <div class="adminSectionKicker">OPERATIONS</div>
             <h2>Store management</h2>
-            <p>Orders and products in one simple place.</p>
+            <p>Keep your orders and product catalog up to date.</p>
           </div>
           <div class="adminActionButtons">
             <button class="primary adminAddButton" id="addProduct" type="button">＋ Add Product</button>
@@ -50,7 +59,7 @@
         </div>
         <div id="panel" class="adminPanel" aria-live="polite"></div>
       </section>
-      <footer class="adminFooter">© TuniShop · Admin Dashboard</footer>
+      <footer class="adminFooter"><span>© TuniShop</span><span>STORE MANAGEMENT SYSTEM <i></i></span></footer>
     </main>
   </div>
   <script src="/admin.js"></script>
